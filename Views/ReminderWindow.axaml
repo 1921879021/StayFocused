@@ -1,0 +1,135 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:StandUpNow.ViewModels"
+        xmlns:v="clr-namespace:StandUpNow.Views"
+        x:Class="StandUpNow.Views.ReminderWindow"
+        x:DataType="vm:ReminderViewModel"
+        Title="休息提醒"
+        Width="520" SizeToContent="Height"
+        Topmost="True" ShowInTaskbar="False" CanResize="False"
+        ShowActivated="False"
+        Background="#F8FAFC"
+        FontFamily="Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, sans-serif">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="21" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#10B981" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16,9" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#10B981" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#059669" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#64748B" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="Button.dangerOutline">
+      <Setter Property="Background" Value="#33EF4444" />
+      <Setter Property="Foreground" Value="#FECACA" />
+      <Setter Property="BorderBrush" Value="#88EF4444" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16,9" />
+    </Style>
+  </Window.Styles>
+
+  <Panel>
+
+  <!-- ============ 普通弹窗模式 ============ -->
+  <Border Classes="normalCard" Margin="14" CornerRadius="16" Padding="22,20" Background="White"
+          BoxShadow="0 8 30 0 #26000000"
+          IsVisible="{Binding !IsLockMode}">
+    <StackPanel Spacing="12">
+      <TextBlock Classes="h1" Text="{Binding Title}" />
+      <TextBlock FontSize="15" LineHeight="24" Foreground="#334155"
+                 TextWrapping="Wrap" Text="{Binding Body}" />
+
+      <!-- 跟随式动作提示 -->
+      <Border CornerRadius="10" Padding="14,11" Background="#ECFDF5">
+        <TextBlock Text="{Binding StretchText}" FontWeight="SemiBold" Foreground="#065F46"
+                   TextWrapping="Wrap" FontSize="15" />
+      </Border>
+
+      <!-- 验证码互动区：数字在左，输入在右，迫使眼睛和手都活动 -->
+      <Grid ColumnDefinitions="Auto,*" Margin="0,4,0,0">
+        <Border Background="#FEF3C7" CornerRadius="10" Padding="18,12" Margin="0,0,16,0"
+                VerticalAlignment="Center">
+          <StackPanel Spacing="2">
+            <TextBlock Text="完成休息后，输入这串数字 →" FontSize="11" Foreground="#B45309" />
+            <TextBlock Text="{Binding CaptchaCodeDisplay}" FontSize="30" FontWeight="Bold"
+                       Foreground="#D97706" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+          <TextBox Watermark="输入左侧验证码" MaxLength="4" FontSize="16"
+                   Text="{Binding CaptchaInput}" />
+          <TextBlock Text="{Binding ErrorText}" Foreground="#DC2626" FontSize="12"
+                     IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Classes="primary" Command="{Binding ConfirmCommand}"
+                  HorizontalAlignment="Stretch">✅ 我已完成休息</Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- 底部操作 -->
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4,0,0">
+        <TextBlock VerticalAlignment="Center" Foreground="#94A3B8" FontSize="13">
+          <Run Text="剩余 " /><Run Text="{Binding RemainingText}" FontWeight="Bold" />
+        </TextBlock>
+        <Button Grid.Column="1" Classes="link" Command="{Binding PostponeCommand}">稍后提醒（5 分钟）</Button>
+        <Button Grid.Column="2" Classes="link" Command="{Binding SkipCommand}">忽略本次</Button>
+      </Grid>
+    </StackPanel>
+  </Border>
+
+  <!-- ============ 锁定屏幕模式（大休息） ============ -->
+  <Panel IsVisible="{Binding IsLockMode}">
+    <Panel.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#0B1220" Offset="0" />
+        <GradientStop Color="#132A4A" Offset="1" />
+      </LinearGradientBrush>
+    </Panel.Background>
+
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="18">
+      <TextBlock Text="🌿 该离开座位了" FontSize="28" FontWeight="Bold" Foreground="#E2E8F0"
+                 HorizontalAlignment="Center" />
+      <TextBlock Text="{Binding Body}" FontSize="15" Foreground="#94A3B8" TextWrapping="Wrap"
+                 MaxWidth="640" TextAlignment="Center" HorizontalAlignment="Center" />
+
+      <TextBlock Text="{Binding RemainingText}" FontSize="110" FontWeight="Bold"
+                 Foreground="White" HorizontalAlignment="Center" Margin="0,6,0,0" />
+
+      <ProgressBar Maximum="1" Value="{Binding Progress}" Width="420" Height="6"
+                   Foreground="#34D399" HorizontalAlignment="Center" />
+
+      <Border Background="#CC16233C" CornerRadius="14" Padding="26,18" Margin="0,10,0,0"
+              HorizontalAlignment="Center">
+        <TextBlock Text="{Binding StretchText}" FontSize="26" FontWeight="SemiBold" Foreground="#FBBF24"
+                   TextAlignment="Center" />
+      </Border>
+
+      <TextBlock Text="保持放松，倒计时结束后会自动解锁 ✨" Foreground="#64748B" FontSize="13"
+                 HorizontalAlignment="Center" />
+
+      <Button Classes="dangerOutline" Command="{Binding SkipCommand}" Content="{Binding SkipButtonText}"
+             HorizontalAlignment="Center" Margin="0,14,0,0" />
+    </StackPanel>
+  </Panel>
+
+  <!-- 完成休息时的彩带动画（覆盖层，不拦截鼠标） -->
+  <v:ConfettiControl x:Name="Confetti" IsVisible="False" IsHitTestVisible="False" ZIndex="99" />
+  </Panel>
+</Window>

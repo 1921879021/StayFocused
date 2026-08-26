@@ -1,0 +1,132 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:StandUpNow.ViewModels"
+        x:Class="StandUpNow.Views.WizardWindow"
+        x:DataType="vm:WizardViewModel"
+        Title="欢迎使用 站起来 · 久坐健康助手"
+        Width="680" Height="520" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#F1F5F9"
+        FontFamily="Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, sans-serif">
+
+  <Window.Styles>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#10B981" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="34,11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="15" />
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#10B981" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#059669" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#64748B" />
+      <Setter Property="Padding" Value="14,9" />
+    </Style>
+    <Style Selector="ListBox.scenarios">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="SelectionMode" Value="Single" />
+    </Style>
+    <Style Selector="ListBox.scenarios ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="6" />
+      <Setter Property="MinHeight" Value="120" />
+    </Style>
+  </Window.Styles>
+
+  <Panel>
+    <!-- ===== 第 1 步：场景选择 ===== -->
+    <StackPanel Margin="36,30,36,26" IsVisible="{Binding Step0}">
+      <TextBlock FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6,0,6">🌿 欢迎使用 站起来</TextBlock>
+      <TextBlock FontSize="14" Foreground="#64748B" TextAlignment="Center" TextWrapping="Wrap"
+                 LineHeight="22" MaxWidth="560" HorizontalAlignment="Center">久坐是隐形的健康杀手。我会在合适的时候提醒你起身活动，先花 20 秒选择你的使用场景，我会据此配置提醒节奏。</TextBlock>
+
+      <ListBox Classes="scenarios" SelectedIndex="{Binding SelectedScenario}" Margin="0,22,0,0">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="2" Rows="2" />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBoxItem>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock FontSize="30" HorizontalAlignment="Center">💻</TextBlock>
+            <TextBlock Text="程序员" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" Margin="0,6,0,2" />
+            <TextBlock FontSize="11" Foreground="#64748B" HorizontalAlignment="Center">微休息 45 分钟一次</TextBlock>
+          </StackPanel>
+        </ListBoxItem>
+        <ListBoxItem>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock FontSize="30" HorizontalAlignment="Center">🎨</TextBlock>
+            <TextBlock Text="设计师" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" Margin="0,6,0,2" />
+            <TextBlock FontSize="11" Foreground="#64748B" HorizontalAlignment="Center">微休息 40 分钟一次</TextBlock>
+          </StackPanel>
+        </ListBoxItem>
+        <ListBoxItem>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock FontSize="30" HorizontalAlignment="Center">🏢</TextBlock>
+            <TextBlock Text="办公族" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" Margin="0,6,0,2" />
+            <TextBlock FontSize="11" Foreground="#64748B" HorizontalAlignment="Center">微休息 40 分钟一次</TextBlock>
+          </StackPanel>
+        </ListBoxItem>
+        <ListBoxItem>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock FontSize="30" HorizontalAlignment="Center">📚</TextBlock>
+            <TextBlock Text="学生" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" Margin="0,6,0,2" />
+            <TextBlock FontSize="11" Foreground="#64748B" HorizontalAlignment="Center">大休息更频繁</TextBlock>
+          </StackPanel>
+        </ListBoxItem>
+      </ListBox>
+
+      <Button Classes="primary" Command="{Binding NextCommand}" HorizontalAlignment="Center"
+              Margin="0,24,0,0">下一步 →</Button>
+    </StackPanel>
+
+    <!-- ===== 第 2 步：偏好开关 ===== -->
+    <StackPanel Margin="46,30,46,26" IsVisible="{Binding Step1}" Spacing="16">
+      <TextBlock FontSize="24" FontWeight="Bold">偏好设置</TextBlock>
+      <TextBlock FontSize="13" Foreground="#64748B" Margin="0,-8,0,0">以后随时可以在「设置」里修改</TextBlock>
+
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock>懒惰模式 😴</TextBlock>
+          <TextBlock FontSize="12" Foreground="#64748B">专注打字时不打扰，自动顺延提醒</TextBlock>
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding LazyEnabled}" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock>锁定屏模式 🖥</TextBlock>
+          <TextBlock FontSize="12" Foreground="#64748B">大休息时全屏倒计时，强制离开座位</TextBlock>
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding LockMode}" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock>开机自启 🚀</TextBlock>
+          <TextBlock FontSize="12" Foreground="#64748B">登录 Windows 后自动在后台运行</TextBlock>
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartWithWindows}" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock>摄像头姿势识别 📷（实验性）</TextBlock>
+          <TextBlock FontSize="12" Foreground="#64748B">检测头前倾/驼背并温柔提示，画面不上传</TextBlock>
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding PostureEnabled}" />
+      </Grid>
+
+      <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0"
+                  HorizontalAlignment="Center">
+        <Button Classes="link" Command="{Binding BackCommand}">← 上一步</Button>
+        <Button Classes="primary" Command="{Binding FinishCommand}">✨ 开始使用</Button>
+      </StackPanel>
+    </StackPanel>
+  </Panel>
+</Window>

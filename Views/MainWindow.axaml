@@ -1,0 +1,469 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:StandUpNow.ViewModels"
+        xmlns:models="clr-namespace:StandUpNow.Models"
+        xmlns:v="clr-namespace:StandUpNow.Views"
+        x:Class="StandUpNow.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="站起来 · 久坐健康助手"
+        Width="1020" Height="730"
+        MinWidth="900" MinHeight="640"
+        Background="#F1F5F9"
+        FontFamily="Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, sans-serif">
+
+  <Window.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="18" />
+      <Setter Property="BoxShadow" Value="0 2 10 0 #14000000" />
+    </Style>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="TextBlock.dim">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style Selector="TextBlock.bigNum">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#10B981" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#10B981" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#059669" />
+    </Style>
+    <Style Selector="Button.outline">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="Foreground" Value="#0F766E" />
+      <Setter Property="BorderBrush" Value="#99CBD5E1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,8" />
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="#14000000" />
+      <Setter Property="Foreground" Value="#475569" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,8" />
+    </Style>
+    <Style Selector="Button.dangerOutline">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#EF4444" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,8" />
+    </Style>
+  </Window.Styles>
+
+  <TabControl Margin="12,10,12,12" Background="Transparent">
+
+    <!-- ==================== 仪表盘 ==================== -->
+    <TabItem Header="📊 仪表盘" FontSize="14">
+      <ScrollViewer Padding="4,10,4,28">
+        <StackPanel Spacing="14">
+
+          <Grid ColumnDefinitions="*,400">
+            <!-- 当前状态卡 -->
+            <Border Classes="card" Grid.Column="0" Margin="0,0,14,0">
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,*" Margin="4">
+                <v:RingGauge Width="150" Height="150" Grid.RowSpan="2" VerticalAlignment="Center"
+                             Value="{Binding RingValue}"
+                             Label="{Binding CurrentSitMinutes}" />
+                <StackPanel Grid.Column="1" Margin="22,0,0,0" VerticalAlignment="Center" Spacing="5">
+                  <TextBlock Classes="h1">当前状态</TextBlock>
+                  <TextBlock Classes="dim" Text="{Binding Monitor.StateText}" />
+
+                  <StackPanel Orientation="Horizontal" Margin="0,6,0,0" Spacing="6">
+                    <TextBlock Text="已连续坐" VerticalAlignment="Center" Foreground="#334155" />
+                    <TextBlock FontSize="30" FontWeight="Bold" Foreground="#D97706"
+                               Text="{Binding CurrentSitMinutes}" />
+                    <TextBlock Text="分钟" VerticalAlignment="Bottom" Margin="0,0,0,6" Foreground="#334155" />
+                  </StackPanel>
+
+                  <TextBlock Classes="dim">
+                    <Run Text="下次微休息：" /><Run Text="{Binding Scheduler.NextMicroText}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock Classes="dim">
+                    <Run Text="下次大休息：" /><Run Text="{Binding Scheduler.NextFullText}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock Classes="dim" Text="{Binding Scheduler.StatusText}" />
+
+                  <Grid Margin="0,12,0,0" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto">
+                    <Button Classes="primary" Command="{Binding StartMicroNowCommand}">☕ 立即微休息</Button>
+                    <Button Classes="outline" Grid.Column="1" Margin="10,0,0,0"
+                            Command="{Binding StartFullNowCommand}">🚶 立即大休息</Button>
+                    <Button Classes="ghost" Grid.Row="1" Grid.Column="1" Margin="10,10,0,0"
+                            Command="{Binding PauseOneHourCommand}"
+                            IsVisible="{Binding !Scheduler.IsPaused}">⏸ 暂停 1 小时</Button>
+                    <Button Classes="ghost" Grid.Row="1" Grid.Column="1" Margin="10,10,0,0"
+                            Command="{Binding ResumeRemindersCommand}"
+                            IsVisible="{Binding Scheduler.IsPaused}">▶ 恢复提醒</Button>
+                  </Grid>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- 今日数据 2x2 -->
+            <Grid ColumnDefinitions="*,*" RowDefinitions="*,*" Grid.Column="1">
+              <Border Classes="card" Margin="0,0,7,7">
+                <StackPanel>
+                  <TextBlock Classes="dim">今日久坐 💺</TextBlock>
+                  <TextBlock Classes="bigNum" Margin="0,4,0,0" Text="{Binding TodaySitText}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Grid.Column="1" Margin="7,0,0,7">
+                <StackPanel>
+                  <TextBlock Classes="dim">离开 / 活动（估算）🚶</TextBlock>
+                  <TextBlock Classes="bigNum" Margin="0,4,0,0" Text="{Binding TodayStandText}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Grid.Row="1" Margin="0,0,7,0">
+                <StackPanel>
+                  <TextBlock Classes="dim">今日完成休息 ✅</TextBlock>
+                  <TextBlock Classes="bigNum" Margin="0,4,0,0" Text="{Binding BreaksTodayText}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Grid.Row="1" Grid.Column="1" Margin="7,0,0,0">
+                <StackPanel>
+                  <TextBlock Classes="dim">健康积分 🏅</TextBlock>
+                  <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Spacing="8">
+                    <TextBlock Classes="bigNum" Foreground="#059669"
+                               Text="{Binding PointsToday, StringFormat=+{0}}" />
+                    <TextBlock Classes="dim" VerticalAlignment="Bottom" Margin="0,0,0,5"
+                               Text="{Binding StreakDays, StringFormat=🔥 连续 {0} 天}" />
+                  </StackPanel>
+                  <TextBlock Classes="dim" Margin="0,2,0,0" Text="{Binding TotalPointsText}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Grid>
+
+          <!-- 本周概览 -->
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="16">
+                <TextBlock Classes="h2">本周概览</TextBlock>
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Rectangle Width="12" Height="12" Fill="#F59E0B" RadiusX="3" RadiusY="3" />
+                  <TextBlock Classes="dim" VerticalAlignment="Center">完成休息次数</TextBlock>
+                  <Rectangle Width="12" Height="12" Fill="#10B981" RadiusX="3" RadiusY="3" Margin="14,0,0,0" />
+                  <TextBlock Classes="dim" VerticalAlignment="Center">最长连坐（分钟）</TextBlock>
+                </StackPanel>
+              </StackPanel>
+
+              <ItemsControl ItemsSource="{Binding WeekItems}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DayBarVm">
+                    <StackPanel Width="86" ToolTip.Tip="{Binding Tooltip}">
+                      <StackPanel Orientation="Horizontal" Height="130"
+                                  HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                        <Border Width="18" CornerRadius="6,6,2,2" Background="#F59E0B"
+                                Height="{Binding BreaksBarHeight}" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <Border Width="18" CornerRadius="6,6,2,2" Background="#10B981"
+                                Height="{Binding SitBarHeight}" VerticalAlignment="Bottom" />
+                      </StackPanel>
+                      <TextBlock HorizontalAlignment="Center" Margin="0,8,0,0" FontWeight="SemiBold"
+                                 FontSize="13" Foreground="{Binding Foreground}" Text="{Binding Label}" />
+                      <TextBlock HorizontalAlignment="Center" Classes="dim" Text="{Binding DateLabel}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- 成就徽章 -->
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h2">成就徽章</TextBlock>
+              <ItemsControl ItemsSource="{Binding Badges}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:BadgeVm">
+                    <StackPanel Width="128" MinHeight="122" Opacity="{Binding EarnedOpacity}"
+                                Margin="0,0,10,10" ToolTip.Tip="{Binding Desc}">
+                      <TextBlock FontSize="30" HorizontalAlignment="Center" Text="{Binding Emoji}" />
+                      <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="13"
+                                 Margin="0,4,0,0" Text="{Binding Name}" />
+                      <TextBlock HorizontalAlignment="Center" Classes="dim" TextAlignment="Center"
+                                 TextWrapping="Wrap" Margin="0,2,0,0" Text="{Binding Desc}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+
+    <!-- ==================== 历史报表 ==================== -->
+    <TabItem Header="📋 历史报表" FontSize="14">
+      <DockPanel Margin="4,10,4,4">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
+          <ComboBox SelectedIndex="{Binding HistoryScopeIndex}">
+            <ComboBoxItem>最近 7 天</ComboBoxItem>
+            <ComboBoxItem>最近 30 天</ComboBoxItem>
+          </ComboBox>
+          <TextBlock Classes="dim" VerticalAlignment="Center" Text="{Binding HistorySummary}" />
+          <Panel HorizontalAlignment="Right" />
+          <Button Classes="outline" Command="{Binding GenerateWeeklyReportCommand}">📄 生成上周周报</Button>
+          <Button Classes="outline" Command="{Binding GenerateShareCardCommand}">🖼 分享卡片</Button>
+          <Button Classes="outline" Command="{Binding ExportCsvCommand}">⬇ 导出 CSV</Button>
+        </StackPanel>
+
+        <!-- 趋势图 -->
+        <Border Classes="card" DockPanel.Dock="Top" Padding="18,14" Margin="0,0,0,12">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <TextBlock Classes="h2">📈 趋势图</TextBlock>
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <Rectangle Width="12" Height="12" Fill="#F59E0B" RadiusX="3" RadiusY="3" />
+                <TextBlock Classes="dim" VerticalAlignment="Center">完成休息（左轴）</TextBlock>
+                <Rectangle Width="14" Height="4" Fill="#10B981" VerticalAlignment="Center" Margin="14,0,0,0" />
+                <TextBlock Classes="dim" VerticalAlignment="Center">最长连坐分钟（右轴）</TextBlock>
+              </StackPanel>
+            </StackPanel>
+            <v:DualChart Height="210" Points="{Binding HistoryChartPoints}" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="dim" Text="{Binding LastExportText}" />
+        </StackPanel>
+
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <!-- 表头 -->
+          <Border Classes="card" Padding="12,10" Background="#E2E8F0" BoxShadow="0 0 0 0 #00000000">
+            <Grid ColumnDefinitions="150,90,90,120,120,80">
+              <TextBlock Classes="dim" FontWeight="SemiBold">日期</TextBlock>
+              <TextBlock Classes="dim" FontWeight="SemiBold" Grid.Column="1">微休息</TextBlock>
+              <TextBlock Classes="dim" FontWeight="SemiBold" Grid.Column="2">大休息</TextBlock>
+              <TextBlock Classes="dim" FontWeight="SemiBold" Grid.Column="3">最长连坐(分)</TextBlock>
+              <TextBlock Classes="dim" FontWeight="SemiBold" Grid.Column="4">活跃使用(分)</TextBlock>
+              <TextBlock Classes="dim" FontWeight="SemiBold" Grid.Column="5">积分</TextBlock>
+            </Grid>
+          </Border>
+
+          <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="这里还没有数据，先去完成一次休息吧～ ☕"
+                         IsVisible="{Binding HistoryEmpty}" HorizontalAlignment="Center" Margin="0,30,0,0" />
+              <ItemsControl ItemsSource="{Binding HistoryRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:HistoryRowVm">
+                    <Border Classes="card" Padding="12,10">
+                      <Grid ColumnDefinitions="150,90,90,120,120,80">
+                        <TextBlock FontWeight="Medium" FontSize="13" Text="{Binding DateLabel}" />
+                        <TextBlock Grid.Column="1" FontSize="13" Text="{Binding Micro}" />
+                        <TextBlock Grid.Column="2" FontSize="13" Text="{Binding Full}" />
+                        <TextBlock Grid.Column="3" FontSize="13" Text="{Binding LongestSit}" />
+                        <TextBlock Grid.Column="4" FontSize="13" Text="{Binding ActiveMin}" />
+                        <TextBlock Grid.Column="5" FontSize="13" FontWeight="SemiBold" Foreground="#059669"
+                                   Text="{Binding Points}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </DockPanel>
+    </TabItem>
+
+    <!-- ==================== 设置 ==================== -->
+    <TabItem Header="⚙️ 设置" FontSize="14">
+      <DockPanel Margin="4,10,28,24">
+        <Button Classes="primary" DockPanel.Dock="Bottom" Command="{Binding Settings.TestReminderCommand}"
+                HorizontalAlignment="Left" Margin="0,14,0,0">🔔 测试提醒弹窗</Button>
+        <ScrollViewer>
+        <StackPanel Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="h2">⏱ 提醒节奏</TextBlock>
+              <Grid ColumnDefinitions="300,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                <StackPanel>
+                  <TextBlock>微休息间隔（分钟）</TextBlock>
+                  <TextBlock Classes="dim">建议 30–45 分钟起身活动一下</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Column="1" Minimum="15" Maximum="180" Increment="5"
+                               FormatString="0" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.MicroIntervalMin}" />
+
+                <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                  <TextBlock>微休息时长（秒）</TextBlock>
+                  <TextBlock Classes="dim">建议持续 1–2 分钟</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Margin="0,12,0,0" Minimum="30" Maximum="600"
+                               Increment="15" FormatString="0" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.MicroDurationSec}" />
+
+                <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                  <TextBlock>大休息间隔（分钟）</TextBlock>
+                  <TextBlock Classes="dim">建议每 2 小时离开座位走动</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Row="2" Grid.Column="1" Margin="0,12,0,0" Minimum="60" Maximum="360"
+                               Increment="15" FormatString="0" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.FullIntervalMin}" />
+
+                <StackPanel Grid.Row="3" Margin="0,12,0,0">
+                  <TextBlock>大休息时长（秒）</TextBlock>
+                  <TextBlock Classes="dim">建议 5–10 分钟</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Margin="0,12,0,0" Minimum="120" Maximum="1800"
+                               Increment="30" FormatString="0" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.FullDurationSec}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="h2">😴 懒惰模式（专注时不打扰）</TextBlock>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>启用懒惰模式</TextBlock>
+                  <TextBlock Classes="dim">检测到打字 / 高频鼠标操作时自动推迟提醒</TextBlock>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.LazyEnabled}"
+                              HorizontalAlignment="Left" />
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <TextBlock>自动推迟时长（分钟）</TextBlock>
+                <NumericUpDown Grid.Column="1" Minimum="1" Maximum="30" Increment="1"
+                               FormatString="0" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.LazyPostponeMin}" />
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>最多自动推迟次数</TextBlock>
+                  <TextBlock Classes="dim">超过后强制弹出提醒，避免一直被打断忽略</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Column="1" Minimum="0" Maximum="10" Increment="1"
+                               FormatString="0" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.MaxAutoPostpones}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="h2">🖥 交互与集成</TextBlock>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>锁定屏幕模式（仅大休息）</TextBlock>
+                  <TextBlock Classes="dim">全屏倒计时，到点自动解锁，含紧急跳过按钮</TextBlock>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.LockMode}"
+                              HorizontalAlignment="Left" />
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>开机自启（Windows 注册表）</TextBlock>
+                  <TextBlock Classes="dim">登录 Windows 后自动在后台运行</TextBlock>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.StartWithWindows}"
+                              HorizontalAlignment="Left" />
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>摄像头姿势识别 📷（实验性）</TextBlock>
+                  <TextBlock Classes="dim">检测头部前倾 / 驼背并温柔提示；画面不会保存或上传</TextBlock>
+                  <TextBlock Classes="dim" Foreground="#94A3B8" Text="{Binding Settings.PostureStatusText}" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.PostureEnabled}"
+                              HorizontalAlignment="Left" />
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>前倾提醒阈值</TextBlock>
+                  <TextBlock Classes="dim">脸部宽度比基线超过此值时提示；越小越灵敏（建议 1.08–1.20）</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Column="1" Minimum="1.00" Maximum="1.40" Increment="0.01"
+                               FormatString="0.00" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.PostureLean}" />
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>低头 / 驼背提醒阈值</TextBlock>
+                  <TextBlock Classes="dim">脸部中心下移比例超过此值时提示；越小越灵敏（建议 0.03–0.08）</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Column="1" Minimum="0.02" Maximum="0.12" Increment="0.01"
+                               FormatString="0.00" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.PostureDip}" />
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>提示冷却时间（分钟）</TextBlock>
+                  <TextBlock Classes="dim">两次姿势提示的最小间隔，避免打扰</TextBlock>
+                </StackPanel>
+                <NumericUpDown Grid.Column="1" Minimum="1" Maximum="60" Increment="1"
+                               FormatString="0" Width="160" HorizontalAlignment="Left"
+                               Value="{Binding Settings.PostureCooldown}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="h2">🌙 免打扰与快捷键</TextBlock>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>免打扰时段</TextBlock>
+                  <TextBlock Classes="dim">该时间段内不弹提醒（如午休），支持跨午夜</TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <ToggleSwitch IsChecked="{Binding Settings.DndEnabled}" VerticalAlignment="Center" />
+                  <ComboBox SelectedIndex="{Binding Settings.DndStartIndex}"
+                            ItemsSource="{Binding Settings.TimeOptions}" Width="92" />
+                  <TextBlock Classes="dim" VerticalAlignment="Center">至</TextBlock>
+                  <ComboBox SelectedIndex="{Binding Settings.DndEndIndex}"
+                            ItemsSource="{Binding Settings.TimeOptions}" Width="92" />
+                </StackPanel>
+              </Grid>
+              <Grid ColumnDefinitions="300,*">
+                <StackPanel>
+                  <TextBlock>全屏应用时暂停提醒</TextBlock>
+                  <TextBlock Classes="dim">演示、看视频、游戏等全屏场景自动静默，退出后恢复</TextBlock>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.PauseOnFullscreen}"
+                              HorizontalAlignment="Left" />
+              </Grid>
+              <TextBlock Classes="dim">⌨️ 全局快捷键：Ctrl+Alt+B 微休息 · Ctrl+Alt+F 大休息 · Ctrl+Alt+P 暂停/恢复</TextBlock>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </TabItem>
+  </TabControl>
+</Window>
